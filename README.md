@@ -16,6 +16,13 @@ Overlay desktop transparan dan click-through untuk streamer di Linux (Wayland & 
 - Mode kurangi animasi
 - Tray icon dengan menu cepat
 
+## Preview
+
+<p align="center">
+  <img src="docs/screenshots/beranda.png" width="48%" alt="Beranda">
+  <img src="docs/screenshots/widget.png" width="48%" alt="Daftar widget">
+</p>
+
 ## Persyaratan
 
 - Linux dengan Wayland atau X11
