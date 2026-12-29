@@ -1,0 +1,28 @@
+{
+  "name": "stream-overlay",
+  "version": "1.0.0",
+  "description": "Lightweight transparent, click-through desktop overlay for live streamers on Linux Wayland/X11.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron . --enable-transparent-visuals --disable-gpu-compositing --mute-audio",
+    "build": "electron-builder --linux AppImage"
+  },
+  "keywords": [
+    "electron",
+    "linux",
+    "wayland",
+    "streaming",
+    "obs",
+    "overlay",
+    "tiktok-live"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
+    "motion": "^15.0.3"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  }
+}

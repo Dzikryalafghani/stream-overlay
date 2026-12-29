@@ -1,0 +1,269 @@
+<!-- src/overlay.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stream Overlay</title>
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent !important;
+    font-family: Inter, system-ui, sans-serif;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .widget-box {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    pointer-events: none;
+    border: 1px dashed transparent;
+    will-change: transform;
+  }
+
+  .widget-box webview {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border: 0;
+    transform-origin: 0 0;
+    background: transparent;
+    pointer-events: none; /* klik tembus ke aplikasi di bawahnya */
+  }
+
+  .coord, .handle {
+    display: none;
+  }
+
+  .coord {
+    position: absolute;
+    left: 0;
+    top: -24px;
+    font: 11px "JetBrains Mono", monospace;
+    color: #6fe0ed;
+    background: #000f0f;
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .handle {
+    position: absolute;
+    right: -7px;
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    background: #6fe0ed;
+    border-radius: 3px;
+    cursor: nwse-resize;
+  }
+
+  body.edit-mode .widget-box {
+    pointer-events: auto;
+    cursor: move;
+    border-color: #6fe0ed;
+    background: rgba(111, 224, 237, 0.08);
+  }
+
+  body.edit-mode .coord,
+  body.edit-mode .handle {
+    display: block;
+  }
+
+  #banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    box-sizing: border-box;
+    background: #000f0f;
+    color: #ffffff;
+    font-size: 14px;
+    z-index: 10;
+  }
+
+  body.edit-mode #banner {
+    display: flex;
+    pointer-events: auto;
+  }
+
+  #banner button {
+    background: #6fe0ed;
+    color: #111111;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font: 600 13px Inter, sans-serif;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="banner">
+  <span>Mode Edit: geser dan ubah ukuran widget</span>
+  <button id="btnLock">Simpan &amp; Kunci</button>
+</div>
+
+<div id="stage"></div>
+
+<script>
+(() => {
+  const api = window.overlayAPI;
+  const stage = document.getElementById("stage");
+  const MAX_ACTIVE = 10;
+
+  let widgets = [];
+  let editing = false;
+  let drag = null;
+  const boxes = new Map(); // id -> element, supaya widget tidak di-reload semua
+
+  function place(box, w) {
+    const sc = Number(w.scale) || 1;
+    box.style.transform = `translate(${w.x}px, ${w.y}px)`;
+    box.style.width = w.width + "px";
+    box.style.height = w.height + "px";
+
+    const wv = box.querySelector("webview");
+    wv.style.width = (w.width / sc) + "px";
+    wv.style.height = (w.height / sc) + "px";
+    wv.style.transform = `scale(${sc})`;
+
+    box.querySelector(".coord").textContent =
+      `X ${Math.round(w.x)}  Y ${Math.round(w.y)}  W ${Math.round(w.width)}  H ${Math.round(w.height)}  SCALE ${sc}`;
+  }
+
+  function createBox(w) {
+    const box = document.createElement("div");
+    box.className = "widget-box";
+    box.dataset.id = w.id;
+    box.dataset.url = w.url;
+
+    const wv = document.createElement("webview");
+    wv.setAttribute("src", w.url);
+    wv.setAttribute("allowtransparency", "");
+
+    const coord = document.createElement("div");
+    coord.className = "coord";
+
+    const handle = document.createElement("div");
+    handle.className = "handle";
+
+    box.append(wv, coord, handle);
+    return box;
+  }
+
+  // Sinkronisasi incremental: hanya buat, hapus, atau update posisi.
+  // Webview hanya di-navigate ulang jika URL-nya berubah.
+  // Dibatasi MAX_ACTIVE supaya config yang kebanyakan widget tetap aman.
+  function sync() {
+    const active = widgets
+      .filter((w) => w.enabled && w.url)
+      .slice(0, MAX_ACTIVE);
+    const activeIds = new Set(active.map((w) => w.id));
+
+    for (const [id, box] of boxes) {
+      if (!activeIds.has(id)) {
+        box.remove();
+        boxes.delete(id);
+      }
+    }
+
+    for (const w of active) {
+      let box = boxes.get(w.id);
+      if (!box) {
+        box = createBox(w);
+        boxes.set(w.id, box);
+        stage.appendChild(box);
+      } else if (box.dataset.url !== w.url) {
+        box.dataset.url = w.url;
+        box.querySelector("webview").setAttribute("src", w.url);
+      }
+      place(box, w);
+    }
+  }
+
+  stage.addEventListener("mousedown", (e) => {
+    if (!editing) return;
+
+    const box = e.target.closest(".widget-box");
+    const w = box && widgets.find((item) => item.id === box.dataset.id);
+    if (!w) return;
+
+    e.preventDefault();
+    drag = {
+      w,
+      box,
+      handle: e.target.classList.contains("handle"),
+      mx: e.clientX,
+      my: e.clientY,
+      x: w.x,
+      y: w.y,
+      width: w.width,
+      height: w.height
+    };
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    if (!drag) return;
+
+    const dx = e.clientX - drag.mx;
+    const dy = e.clientY - drag.my;
+    const w = drag.w;
+
+    if (drag.handle) {
+      w.width = Math.max(80, Math.round(drag.width + dx));
+      w.height = Math.max(60, Math.round(drag.height + dy));
+    } else {
+      w.x = Math.round(drag.x + dx);
+      w.y = Math.round(drag.y + dy);
+    }
+
+    place(drag.box, w);
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (!drag) return;
+    drag = null;
+    api.saveConfig(widgets);
+  });
+
+  document.getElementById("btnLock").addEventListener("click", () => {
+    api.toggleEditMode(false);
+  });
+
+  api.onEditModeChanged((on) => {
+    editing = !!on;
+    document.body.classList.toggle("edit-mode", editing);
+  });
+
+  api.onConfigUpdated(async () => {
+    if (drag) return;
+    widgets = (await api.getConfig()) || [];
+    sync();
+  });
+
+  api.getConfig().then((config) => {
+    widgets = config || [];
+    sync();
+  });
+})();
+</script>
+</body>
+</html>
