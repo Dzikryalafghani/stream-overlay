@@ -23,7 +23,7 @@ Di Wayland, overlay di atas game bergantung pada compositor. Kalau overlay tidak
 ## Instalasi
 
 ```bash
-git clone https://github.com/USERNAME/stream-overlay.git
+git clone https://github.com/Dzikryalafghani/stream-overlay.git
 cd stream-overlay
 npm install
 ```
