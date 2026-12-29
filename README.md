@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" width="96" alt="Stream Overlay logo">
+</p>
+
 # Stream Overlay
 
 Overlay desktop transparan dan click-through untuk streamer di Linux (Wayland & X11). Widget chat, notifikasi follow, donasi, dan lainnya tampil di atas game tanpa menghalangi klik.
