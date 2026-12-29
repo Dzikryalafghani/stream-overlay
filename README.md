@@ -28,11 +28,6 @@ cd stream-overlay
 npm install
 ```
 
-Install Electron:
-
-```bash
-npm i -D electron
-```
 
 Kalau binary Electron gagal diunduh, pakai paket sistem (contoh Arch Linux):
 
