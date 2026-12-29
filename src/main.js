@@ -178,6 +178,7 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on("second-instance", () => openSettingsWindow());
+  app.commandLine.appendSwitch("ozone-platform", "x11");
   app.whenReady().then(start);
 }
 
