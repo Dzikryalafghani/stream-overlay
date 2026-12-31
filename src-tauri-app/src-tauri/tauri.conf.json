@@ -10,9 +10,16 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "src-tauri-app",
-        "width": 800,
-        "height": 600
+        "label": "main",
+        "title": "Stream Overlay",
+        "fullscreen": false,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": false,
+        "resizable": false,
+        "width": 1600,
+        "height": 860
       }
     ],
     "security": {
