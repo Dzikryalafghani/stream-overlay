@@ -9,5 +9,16 @@
     "height": 600,
     "scale": 1,
     "enabled": true
+  },
+  {
+    "id": "tipzy-subathon",
+    "name": "Tipzy Subathon",
+    "url": "https://tipzy.id/widgets/subathon?streamKey=01MACR4CKY34QQE75T26Z7ACKQ",
+    "x": 10,
+    "y": 300,
+    "width": 500,
+    "height": 420,
+    "scale": 1,
+    "enabled": true
   }
 ]
