@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stream Overlay</title>
+<style>
+:root{--bg:#0a0a0c;--fg:#ededf0;--text:#bdbdc6;--muted:#7d7d88;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.14);--surface:rgba(255,255,255,.03);--hover:rgba(255,255,255,.05);--accent:#a9a4e8;--danger:#e07a7a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.reduce *{transition:none!important}
+h1,h2,h3{margin:0;color:var(--fg);font-weight:600;letter-spacing:-.02em}
+h1{font-size:32px;line-height:1.15}
+h2{font-size:20px;line-height:1.25}
+h3{font-size:14px}
+p{margin:0;color:var(--muted)}
+.app{display:grid;grid-template-columns:220px 1fr;height:100%}
+.panel{border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.side{margin:12px 0 12px 12px;padding:18px 12px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 20px;font-weight:600;color:var(--fg)}
+.brand i{width:18px;height:18px;border-radius:5px;background:var(--fg);display:block}
+.group{font:500 10px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:18px 12px 8px}
+.nav{display:flex;align-items:center;width:100%;background:transparent;border:1px solid transparent;color:var(--text);padding:8px 12px;border-radius:9px;font:500 14px Inter,sans-serif;text-align:left;cursor:pointer}
+.nav:hover{background:var(--hover);color:var(--fg)}
+.nav.active{color:var(--fg);background:var(--hover);border-color:var(--line)}
+.foot{margin-top:auto;padding:12px;font:11px "JetBrains Mono",monospace;color:var(--muted)}
+.main{overflow-y:auto;scrollbar-width:none;padding:12px 12px 40px 8px}
+.main::-webkit-scrollbar{display:none}
+.view{max-width:800px;margin:0 auto;padding:36px 32px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.hero{padding:32px;margin-bottom:14px}
+.tag{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:4px 10px;margin-bottom:18px}
+.status{font:12px "JetBrains Mono",monospace;color:var(--muted);margin-top:18px}
+.counter{font:12px "JetBrains Mono",monospace;color:var(--muted)}
+.full{color:var(--danger)!important}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{display:block;width:100%;text-align:left;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);font:inherit;cursor:pointer}
+.tile:hover{border-color:var(--line2);background:var(--hover)}
+.tile small{display:block;font:11px "JetBrains Mono",monospace;color:var(--muted);margin-bottom:16px}
+.tile h3{font-size:15px;margin-bottom:4px}
+.tile p{font-size:13px}
+.support{padding:24px;margin-bottom:14px}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{background:var(--fg);color:#0a0a0c;border:1px solid var(--fg);border-radius:999px;padding:8px 16px;font:600 13px Inter,sans-serif;cursor:pointer}
+.btn:hover{opacity:.88}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line2)}
+.btn.ghost:hover{background:var(--hover);opacity:1}
+.btn.sm{padding:7px 14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--line2);flex-shrink:0}
+.dot.on{background:var(--accent)}
+.name{flex:1;font-size:15px;font-weight:600}
+input[type=text],input[type=number],select{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:7px 10px;font:13px Inter,sans-serif}
+input[type=number]{font-family:"JetBrains Mono",monospace;font-size:12px}
+input:focus,select:focus{outline:none;border-color:var(--line2)}
+select option{background:#111114;color:#fff}
+label.f{display:flex;flex-direction:column;gap:6px;font:10px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.col{display:grid;gap:10px}
+.sw{position:relative;width:36px;height:20px;flex-shrink:0;cursor:pointer}
+.sw input{opacity:0;position:absolute;width:0;height:0}
+.sw span{position:absolute;inset:0;background:rgba(255,255,255,.08);border:1px solid var(--line2);border-radius:999px;transition:background .15s}
+.sw span::before{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:transform .15s}
+.sw input:checked+span{background:var(--fg);border-color:var(--fg)}
+.sw input:checked+span::before{transform:translateX(16px);background:#0a0a0c}
+.link{background:none;border:none;color:var(--muted);font:500 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;padding:4px 0}
+.link:hover{color:var(--danger)}
+.empty{color:var(--muted);text-align:center;padding:48px 0;border:1px dashed var(--line2);border-radius:14px;font:12px "JetBrains Mono",monospace}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 20px;border-top:1px solid var(--line)}
+.srow:first-child{border-top:none}
+.srow p{font-size:13px;margin-top:2px}
+.srow input[type=number]{width:100px;text-align:right}
+.srow select{width:150px}
+.step{display:flex;gap:16px;padding:16px 20px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px}
+.step b{font:12px "JetBrains Mono",monospace;color:var(--muted);width:22px;padding-top:2px}
+.step p{margin-top:4px;font-size:13px}
+kbd{font:12px "JetBrains Mono",monospace;color:var(--fg);border:1px solid var(--line2);border-radius:5px;padding:0 5px}
+.toast{position:fixed;top:20px;left:50%;transform:translate(-50%,-6px);opacity:0;pointer-events:none;background:var(--fg);color:#0a0a0c;padding:7px 14px;border-radius:999px;font:600 12px Inter,sans-serif;transition:opacity .15s,transform .15s;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="side panel">
+  <div class="brand"><i></i><span>Stream Overlay</span></div>
+  <div class="group" data-i18n="grp_main"></div>
+  <button class="nav active" data-go="home"><span data-i18n="nav_home"></span></button>
+  <button class="nav" data-go="widget"><span data-i18n="nav_widget"></span></button>
+  <div class="group" data-i18n="grp_pref"></div>
+  <button class="nav" data-go="settings"><span data-i18n="nav_settings"></span></button>
+  <button class="nav" data-go="tutorial"><span data-i18n="nav_tutorial"></span></button>
+  <button class="nav" data-go="about"><span data-i18n="nav_about"></span></button>
+  <div class="foot">v1.0.0 · MIT</div>
+</aside>
+
+<main class="main" id="main">
+
+  <section class="view" data-page="home">
+    <div class="panel hero">
+      <span class="tag">v1.0</span>
+      <h1 data-i18n="home_title"></h1>
+      <p data-i18n="home_sub" style="margin-top:12px"></p>
+      <p class="status" id="status-home"></p>
+    </div>
+    <div class="tiles">
+      <button class="tile" data-go="widget"><small>01</small><h3 data-i18n="t_widget"></h3><p data-i18n="t_widget_d"></p></button>
+      <button class="tile" data-go="settings"><small>02</small><h3 data-i18n="t_settings"></h3><p data-i18n="t_settings_d"></p></button>
+      <button class="tile" data-go="tutorial"><small>03</small><h3 data-i18n="t_tutorial"></h3><p data-i18n="t_tutorial_d"></p></button>
+      <button class="tile" data-go="about"><small>04</small><h3 data-i18n="t_about"></h3><p data-i18n="t_about_d"></p></button>
+    </div>
+    <div class="panel support">
+      <h2 data-i18n="support_t" style="font-size:16px"></h2>
+      <p data-i18n="support_d" style="margin-top:8px"></p>
+      <div class="links">
+        <button class="btn" data-link="donate" data-i18n="btn_donate"></button>
+        <button class="btn ghost" data-link="discord" data-i18n="btn_discord"></button>
+        <button class="btn ghost" data-link="github" data-i18n="btn_github"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" data-page="widget" hidden>
+    <div class="head">
+      <div>
+        <h2 data-i18n="page_widget"></h2>
+        <span class="counter" id="counter-w"></span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost sm" id="add" data-i18n="btn_add"></button>
+        <button class="btn ghost sm" id="layout" data-i18n="btn_layout"></button>
+        <button class="btn sm" id="save" data-i18n="btn_save"></button>
+      </div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section class="view" data-page="settings" hidden>
+    <div class="head"><h2 data-i18n="page_settings"></h2></div>
+    <div class="panel">
+      <div class="srow">
+        <div><h3 data-i18n="set_lang"></h3><p data-i18n="set_lang_d"></p></div>
+        <select id="pref-lang">
+          <option value="id">Indonesia</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="srow">
+        <div><h3 data-i18n="set_motion"></h3><p data-i18n="set_motion_d"></p></div>
+        <label class="sw"><input type="checkbox" id="pref-motion"><span></span></label>
+      </div>
+      <div class="srow">
+        <div><h3 data-i18n="set_scale"></h3><p data-i18n="set_scale_d"></p></div>
+        <input type="number" id="pref-scale" step="0.05" min="0.1" max="3">
+      </div>
+      <div class="srow">
+        <div><h3 data-i18n="set_w"></h3><p data-i18n="set_w_d"></p></div>
+        <input type="number" id="pref-w" step="10" min="80">
+      </div>
+      <div class="srow">
+        <div><h3 data-i18n="set_h"></h3><p data-i18n="set_h_d"></p></div>
+        <input type="number" id="pref-h" step="10" min="60">
+      </div>
+      <div class="srow">
+        <div><h3 data-i18n="set_reset"></h3><p data-i18n="set_reset_d"></p></div>
+        <button class="btn ghost sm" id="pref-reset" data-i18n="btn_reset"></button>
+      </div>
+    </div>
+    <p style="margin-top:12px;font-size:12px" data-i18n="note"></p>
+  </section>
+
+  <section class="view" data-page="tutorial" hidden>
+    <div class="head"><h2 data-i18n="page_tutorial"></h2></div>
+    <div class="step"><b>01</b><div><h3 data-i18n="tut1_t"></h3><p data-i18n-html="tut1_d"></p></div></div>
+    <div class="step"><b>02</b><div><h3 data-i18n="tut2_t"></h3><p data-i18n="tut2_d"></p></div></div>
+    <div class="step"><b>03</b><div><h3 data-i18n="tut3_t"></h3><p data-i18n-html="tut3_d"></p></div></div>
+    <div class="step"><b>04</b><div><h3 data-i18n="tut4_t"></h3><p data-i18n-html="tut4_d"></p></div></div>
+    <div class="step"><b>05</b><div><h3 data-i18n="tut5_t"></h3><p data-i18n="tut5_d"></p></div></div>
+  </section>
+
+  <section class="view" data-page="about" hidden>
+    <div class="head"><h2 data-i18n="page_about"></h2></div>
+    <div class="panel" style="padding:20px">
+      <p><span data-i18n="a_app"></span>: Stream Overlay</p>
+      <p><span data-i18n="a_ver"></span>: 1.0.0</p>
+      <p><span data-i18n="a_lic"></span>: MIT</p>
+      <p><span data-i18n="a_plat"></span>: Linux (X11)</p>
+    </div>
+    <div class="panel" style="padding:20px;margin-top:10px">
+      <h3 data-i18n="a_desc_t"></h3>
+      <p data-i18n="a_desc" style="margin-top:6px"></p>
+    </div>
+    <div class="panel" style="padding:20px;margin-top:10px">
+      <h3 data-i18n="a_tech_t"></h3>
+      <p data-i18n="a_tech" style="margin-top:6px"></p>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const { invoke } = window.__TAURI__.core;
+
+const LINKS = {
+  donate: "https://tipzy.id/dzikrycodes",
+  discord: "https://discord.gg/YPHjmF7uYH",
+  github: "https://github.com/Dzikryalafghani/stream-overlay"
+};
+
+const MAX = 10;
+const PREF_KEY = "so-prefs";
+const DEF = { lang: "id", scale: 1, width: 500, height: 400, reduce: false };
+
+const T = {
+  id: {
+    grp_main: "Utama", grp_pref: "Preferensi",
+    nav_home: "Beranda", nav_widget: "Widget", nav_settings: "Pengaturan", nav_tutorial: "Tutorial", nav_about: "Tentang",
+    home_title: "Control Center", home_sub: "Kelola widget chat, follow, donasi, dan lainnya dari satu tempat.",
+    t_widget: "Widget", t_widget_d: "Atur URL, posisi, dan skala.",
+    t_settings: "Pengaturan", t_settings_d: "Bahasa, skala default, dan animasi.",
+    t_tutorial: "Tutorial", t_tutorial_d: "Panduan cepat untuk memulai.",
+    t_about: "Tentang", t_about_d: "Versi, lisensi, dan info aplikasi.",
+    support_t: "Dukung proyek ini", support_d: "Overlay ini gratis. Kalau bermanfaat, dukung pengembangannya atau gabung di komunitas.",
+    btn_donate: "Donasi", btn_discord: "Discord", btn_github: "GitHub",
+    page_widget: "Widget", btn_add: "Tambah", btn_layout: "Atur posisi", btn_save: "Simpan",
+    empty: "Belum ada widget. Klik Tambah untuk membuat.", ph_name: "Nama widget", widget_new: "Widget Baru",
+    del: "Hapus", counter: "{n} / {max} aktif", status_default: "",
+    max_msg: "Maksimal {max} widget aktif", saved: "Tersimpan", save_fail: "Gagal menyimpan",
+    layout_on: "Mode atur posisi aktif", pref_saved: "Pengaturan disimpan", pref_reset: "Pengaturan dikembalikan",
+    page_settings: "Pengaturan", set_lang: "Bahasa", set_lang_d: "Bahasa antarmuka aplikasi ini.",
+    set_motion: "Kurangi animasi", set_motion_d: "Matikan transisi.",
+    set_scale: "Skala default", set_scale_d: "Skala awal widget baru.",
+    set_w: "Lebar default (px)", set_w_d: "Lebar awal widget baru.",
+    set_h: "Tinggi default (px)", set_h_d: "Tinggi awal widget baru.",
+    set_reset: "Reset", set_reset_d: "Kembalikan skala dan ukuran ke bawaan.", btn_reset: "Reset",
+    note: "Disimpan di perangkat ini.",
+    page_tutorial: "Tutorial",
+    tut1_t: "Tambah widget", tut1_d: "Buka halaman <kbd>Widget</kbd>, lalu klik <kbd>Tambah</kbd>.",
+    tut2_t: "Isi URL", tut2_d: "Tempel URL widget dari platform streaming kamu.",
+    tut3_t: "Aktifkan dan simpan", tut3_d: "Nyalakan <kbd>Aktif</kbd>, lalu klik <kbd>Simpan</kbd>. Maksimal 10 widget aktif.",
+    tut4_t: "Atur posisi", tut4_d: "Klik <kbd>Atur posisi</kbd>, geser widget, lalu klik <kbd>Simpan dan kunci</kbd> di banner atas.",
+    tut5_t: "Klik tetap tembus", tut5_d: "Saat terkunci, overlay tidak menangkap klik, jadi kamu tetap bisa bermain di bawahnya.",
+    page_about: "Tentang", a_app: "Aplikasi", a_ver: "Versi", a_lic: "Lisensi", a_plat: "Platform",
+    a_desc_t: "Deskripsi", a_desc: "Overlay desktop ringan dan transparan untuk streamer. Widget chat, notifikasi, dan donasi tampil di atas game tanpa menghalangi klik.",
+    a_tech_t: "Teknologi", a_tech: "Tauri, WebKitGTK, dan Rust."
+  },
+  en: {
+    grp_main: "Main", grp_pref: "Preferences",
+    nav_home: "Home", nav_widget: "Widgets", nav_settings: "Settings", nav_tutorial: "Tutorial", nav_about: "About",
+    home_title: "Control Center", home_sub: "Manage chat, follow, donation, and other widgets from one place.",
+    t_widget: "Widgets", t_widget_d: "Set URL, position, and scale.",
+    t_settings: "Settings", t_settings_d: "Language, default scale, and motion.",
+    t_tutorial: "Tutorial", t_tutorial_d: "A quick start guide.",
+    t_about: "About", t_about_d: "Version, license, and app info.",
+    support_t: "Support this project", support_d: "This overlay is free. If it helps you, support development or join the community.",
+    btn_donate: "Donate", btn_discord: "Discord", btn_github: "GitHub",
+    page_widget: "Widgets", btn_add: "Add", btn_layout: "Layout", btn_save: "Save",
+    empty: "No widgets yet. Click Add to create one.", ph_name: "Widget name", widget_new: "New widget",
+    del: "Delete", counter: "{n} / {max} active", status_default: "",
+    max_msg: "Maximum {max} active widgets", saved: "Saved", save_fail: "Save failed",
+    layout_on: "Layout mode on", pref_saved: "Settings saved", pref_reset: "Settings reset",
+    page_settings: "Settings", set_lang: "Language", set_lang_d: "Interface language for this app.",
+    set_motion: "Reduce motion", set_motion_d: "Turn off transitions.",
+    set_scale: "Default scale", set_scale_d: "Starting scale for new widgets.",
+    set_w: "Default width (px)", set_w_d: "Starting width for new widgets.",
+    set_h: "Default height (px)", set_h_d: "Starting height for new widgets.",
+    set_reset: "Reset", set_reset_d: "Restore default scale and size.", btn_reset: "Reset",
+    note: "Saved on this device.",
+    page_tutorial: "Tutorial",
+    tut1_t: "Add a widget", tut1_d: "Open the <kbd>Widgets</kbd> page, then click <kbd>Add</kbd>.",
+    tut2_t: "Enter the URL", tut2_d: "Paste the widget URL from your streaming platform.",
+    tut3_t: "Enable and save", tut3_d: "Turn on <kbd>Active</kbd>, then click <kbd>Save</kbd>. Maximum 10 active widgets.",
+    tut4_t: "Set the position", tut4_d: "Click <kbd>Layout</kbd>, drag the widget, then click <kbd>Save and lock</kbd> in the top banner.",
+    tut5_t: "Click-through", tut5_d: "When locked, the overlay does not capture clicks, so you can keep playing underneath.",
+    page_about: "About", a_app: "App", a_ver: "Version", a_lic: "License", a_plat: "Platform",
+    a_desc_t: "Description", a_desc: "A lightweight, transparent desktop overlay for streamers. Chat, alert, and donation widgets appear above your game without blocking clicks.",
+    a_tech_t: "Technology", a_tech: "Tauri, WebKitGTK, and Rust."
+  }
+};
+
+const $ = (id) => document.getElementById(id);
+let prefs = loadPrefs();
+let widgets = [];
+
+function loadPrefs() {
+  try { return { ...DEF, ...JSON.parse(localStorage.getItem(PREF_KEY) || "{}") }; }
+  catch { return { ...DEF }; }
+}
+function savePrefs() { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); }
+
+function t(key, vars = {}) {
+  let s = (T[prefs.lang] || T.id)[key] ?? T.id[key] ?? key;
+  for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, v);
+  return s;
+}
+
+function showToast(text) {
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => el.classList.remove("show"), 1300);
+}
+
+function activeCount() { return widgets.filter((w) => w.enabled).length; }
+
+function updateCounters() {
+  const n = activeCount();
+  const text = t("counter", { n, max: MAX });
+  $("counter-w").textContent = text;
+  $("status-home").textContent = text;
+  $("counter-w").classList.toggle("full", n >= MAX);
+  $("status-home").classList.toggle("full", n >= MAX);
+}
+
+function field(label, input) {
+  const l = document.createElement("label");
+  l.className = "f";
+  l.append(label, input);
+  return l;
+}
+
+function makeInput(type, value, onChange) {
+  const i = document.createElement("input");
+  i.type = type;
+  if (type === "number") i.step = "any";
+  i.value = value ?? "";
+  i.addEventListener("input", () => onChange(type === "number" ? (parseFloat(i.value) || 0) : i.value));
+  return i;
+}
+
+function makeCard(w) {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const head = document.createElement("div");
+  head.className = "row";
+
+  const dot = document.createElement("span");
+  dot.className = "dot" + (w.enabled ? " on" : "");
+
+  const name = makeInput("text", w.name, (v) => { w.name = v; });
+  name.className = "name";
+  name.placeholder = t("ph_name");
+
+  const sw = document.createElement("label");
+  sw.className = "sw";
+  const chk = document.createElement("input");
+  chk.type = "checkbox";
+  chk.checked = !!w.enabled;
+  chk.addEventListener("change", () => {
+    if (chk.checked && activeCount() >= MAX) {
+      chk.checked = false;
+      showToast(t("max_msg", { max: MAX }));
+      return;
+    }
+    w.enabled = chk.checked;
+    dot.classList.toggle("on", w.enabled);
+    updateCounters();
+  });
+  sw.append(chk, document.createElement("span"));
+  head.append(dot, name, sw);
+
+  const url = makeInput("text", w.url, (v) => { w.url = v; });
+  url.placeholder = "https://...";
+
+  const grid = document.createElement("div");
+  grid.className = "col";
+  grid.append(field("URL", url));
+
+  const coords = document.createElement("div");
+  coords.className = "grid5";
+  coords.append(
+    field("X", makeInput("number", w.x, (v) => { w.x = v; })),
+    field("Y", makeInput("number", w.y, (v) => { w.y = v; })),
+    field("W", makeInput("number", w.width, (v) => { w.width = v; })),
+    field("H", makeInput("number", w.height, (v) => { w.height = v; })),
+    field("Scale", makeInput("number", w.scale, (v) => { w.scale = v; }))
+  );
+  grid.append(coords);
+
+  const foot = document.createElement("div");
+  foot.style.cssText = "display:flex;justify-content:flex-end;margin-top:12px";
+  const del = document.createElement("button");
+  del.className = "link";
+  del.textContent = t("del");
+  del.addEventListener("click", () => {
+    widgets = widgets.filter((x) => x !== w);
+    renderCards();
+  });
+  foot.append(del);
+
+  card.append(head, grid, foot);
+  return card;
+}
+
+function renderCards() {
+  const list = $("list");
+  list.replaceChildren();
+  if (!widgets.length) {
+    const e = document.createElement("p");
+    e.className = "empty";
+    e.textContent = t("empty");
+    list.append(e);
+  } else {
+    widgets.forEach((w) => list.append(makeCard(w)));
+  }
+  updateCounters();
+}
+
+function newWidget() {
+  const off = widgets.length * 30;
+  return {
+    id: "w-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    name: t("widget_new"),
+    url: "",
+    x: 100 + off,
+    y: 100 + off,
+    width: prefs.width,
+    height: prefs.height,
+    scale: prefs.scale,
+    enabled: activeCount() < MAX
+  };
+}
+
+async function saveWidgets() {
+  if (activeCount() > MAX) {
+    showToast(t("max_msg", { max: MAX }));
+    return false;
+  }
+  try {
+    await invoke("save_config", { json: JSON.stringify(widgets, null, 2) });
+    return true;
+  } catch (err) {
+    console.error(err);
+    showToast(t("save_fail"));
+    return false;
+  }
+}
+
+async function loadWidgets() {
+  try {
+    widgets = JSON.parse(await invoke("load_config"));
+  } catch (err) {
+    console.error(err);
+    widgets = [];
+  }
+  renderCards();
+}
+
+function show(page) {
+  document.querySelectorAll("[data-page]").forEach((s) => { s.hidden = s.dataset.page !== page; });
+  document.querySelectorAll(".nav").forEach((b) => b.classList.toggle("active", b.dataset.go === page));
+  $("main").scrollTop = 0;
+  if (page === "widget") renderCards();
+}
+
+document.querySelectorAll("[data-go]").forEach((b) => {
+  b.addEventListener("click", () => show(b.dataset.go));
+});
+
+document.querySelectorAll("[data-link]").forEach((b) => {
+  b.addEventListener("click", () => {
+    invoke("open_url", { url: LINKS[b.dataset.link] }).catch(console.error);
+  });
+});
+
+$("add").addEventListener("click", () => {
+  widgets.push(newWidget());
+  renderCards();
+});
+
+$("save").addEventListener("click", async () => {
+  if (await saveWidgets()) showToast(t("saved"));
+});
+
+$("layout").addEventListener("click", async () => {
+  if (await saveWidgets()) {
+    await invoke("set_edit_mode", { enabled: true });
+    showToast(t("layout_on"));
+  }
+});
+
+const pLang = $("pref-lang");
+const pScale = $("pref-scale");
+const pW = $("pref-w");
+const pH = $("pref-h");
+const pMotion = $("pref-motion");
+
+function syncPrefs() {
+  pLang.value = prefs.lang;
+  pScale.value = prefs.scale;
+  pW.value = prefs.width;
+  pH.value = prefs.height;
+  pMotion.checked = !!prefs.reduce;
+  document.body.classList.toggle("reduce", !!prefs.reduce);
+}
+
+function applyLang() {
+  document.documentElement.lang = prefs.lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  syncPrefs();
+  renderCards();
+}
+
+pLang.addEventListener("change", () => {
+  prefs.lang = pLang.value;
+  savePrefs();
+  applyLang();
+  showToast(t("pref_saved"));
+});
+
+pScale.addEventListener("change", () => {
+  const v = parseFloat(pScale.value);
+  if (!Number.isFinite(v)) return;
+  prefs.scale = v;
+  savePrefs();
+  showToast(t("pref_saved"));
+});
+
+pW.addEventListener("change", () => {
+  const v = parseFloat(pW.value);
+  if (!Number.isFinite(v)) return;
+  prefs.width = v;
+  savePrefs();
+  showToast(t("pref_saved"));
+});
+
+pH.addEventListener("change", () => {
+  const v = parseFloat(pH.value);
+  if (!Number.isFinite(v)) return;
+  prefs.height = v;
+  savePrefs();
+  showToast(t("pref_saved"));
+});
+
+pMotion.addEventListener("change", () => {
+  prefs.reduce = pMotion.checked;
+  savePrefs();
+  syncPrefs();
+  showToast(t("pref_saved"));
+});
+
+$("pref-reset").addEventListener("click", () => {
+  prefs = { ...DEF, lang: prefs.lang };
+  savePrefs();
+  applyLang();
+  showToast(t("pref_reset"));
+});
+
+syncPrefs();
+applyLang();
+show("home");
+loadWidgets();
+</script>
+</body>
+</html>

@@ -191,6 +191,7 @@
       if (e.key === "-") adjustScale(-0.05);
     });
     render();
+    window.__TAURI__.event.listen("config-updated", () => render());
   </script>
 </body>
 </html>
