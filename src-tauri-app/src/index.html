@@ -1,18 +1,61 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="stylesheet" href="styles.css" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tauri App</title>
-  </head>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stream Overlay</title>
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+    }
+    #stage {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+    .widget {
+      position: absolute;
+      border: 0;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
 
-  <body>
-    <iframe
-      title="Tipzy alert"
-      src="https://tipzy.id/widgets/alert?streamKey=01MACR4CKY34QQE75T26Z7ACKQ"
-      width="100%"
-      height="100%"
-    ></iframe>
-  </body>
+  <script type="module">
+    const { invoke } = window.__TAURI__.core;
+
+    async function loadConfig() {
+      const res = await fetch("widgets-config.json");
+      return res.json();
+    }
+
+    async function render() {
+      const stage = document.getElementById("stage");
+      stage.replaceChildren();
+
+      const widgets = await loadConfig();
+      for (const w of widgets.filter((w) => w.enabled && w.url)) {
+        const frame = document.createElement("iframe");
+        frame.className = "widget";
+        frame.title = w.name;
+        frame.src = w.url;
+        frame.style.left = w.x + "px";
+        frame.style.top = w.y + "px";
+        frame.style.width = w.width + "px";
+        frame.style.height = w.height + "px";
+        frame.style.transform = `scale(${w.scale || 1})`;
+        frame.style.transformOrigin = "0 0";
+        stage.appendChild(frame);
+      }
+    }
+
+    render();
+  </script>
+</body>
 </html>

@@ -1,0 +1,13 @@
+[
+  {
+    "id": "tipzy-alert",
+    "name": "Tipzy Alert",
+    "url": "https://tipzy.id/widgets/alert?streamKey=01MACR4CKY34QQE75T26Z7ACKQ",
+    "x": 500,
+    "y": 20,
+    "width": 800,
+    "height": 600,
+    "scale": 1,
+    "enabled": true
+  }
+]
