@@ -17,44 +17,180 @@
       inset: 0;
       pointer-events: none;
     }
-    .widget {
+    .box {
       position: absolute;
+      left: 0;
+      top: 0;
+      box-sizing: border-box;
+      pointer-events: none;
+    }
+    .box iframe {
+      width: 100%;
+      height: 100%;
       border: 0;
       background: transparent;
+      pointer-events: none;
+    }
+    .handle { display: none; }
+    body.edit .box {
+      pointer-events: auto;
+      cursor: move;
+      outline: 1px dashed #a9a4e8;
+      background: rgba(169, 164, 232, 0.08);
+    }
+    body.edit .box iframe { pointer-events: none; }
+    body.edit .handle {
+      display: block;
+      position: absolute;
+      right: -6px;
+      bottom: -6px;
+      width: 12px;
+      height: 12px;
+      background: #a9a4e8;
+      border-radius: 3px;
+      cursor: nwse-resize;
+      pointer-events: auto;
+    }
+    #bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 40px;
+      display: none;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 16px;
+      padding: 0 16px;
+      background: rgba(10, 10, 12, 0.92);
+      color: #ededf0;
+      font: 13px Inter, system-ui, sans-serif;
+      pointer-events: auto;
+      z-index: 10;
+    }
+    body.edit #bar { display: flex; }
+    #bar button {
+      background: #ededf0;
+      color: #0a0a0c;
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font: 600 12px Inter, sans-serif;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
+  <div id="bar">
+    <span>Mode atur posisi: geser atau ubah ukuran widget</span>
+    <button id="lock">Simpan dan kunci</button>
+  </div>
   <div id="stage"></div>
 
-  <script type="module">
+  <script>
     const { invoke } = window.__TAURI__.core;
+    const stage = document.getElementById("stage");
+    let widgets = [];
+    let drag = null;
 
     async function loadConfig() {
       const res = await fetch("widgets-config.json");
       return res.json();
     }
 
-    async function render() {
-      const stage = document.getElementById("stage");
-      stage.replaceChildren();
+    function place(box, w) {
+      box.style.transform = `translate(${w.x}px, ${w.y}px)`;
+      box.style.width = w.width + "px";
+      box.style.height = w.height + "px";
+      const sc = w.scale || 1;
+      box.querySelector("iframe").style.transform = `scale(${sc})`;
+      box.querySelector("iframe").style.transformOrigin = "0 0";
+      box.querySelector("iframe").style.width = (w.width / sc) + "px";
+      box.querySelector("iframe").style.height = (w.height / sc) + "px";
+    }
 
-      const widgets = await loadConfig();
+    async function render() {
+      stage.replaceChildren();
+      widgets = await loadConfig();
       for (const w of widgets.filter((w) => w.enabled && w.url)) {
+        const box = document.createElement("div");
+        box.className = "box";
+        box.dataset.id = w.id;
         const frame = document.createElement("iframe");
-        frame.className = "widget";
         frame.title = w.name;
         frame.src = w.url;
-        frame.style.left = w.x + "px";
-        frame.style.top = w.y + "px";
-        frame.style.width = w.width + "px";
-        frame.style.height = w.height + "px";
-        frame.style.transform = `scale(${w.scale || 1})`;
-        frame.style.transformOrigin = "0 0";
-        stage.appendChild(frame);
+        const handle = document.createElement("div");
+        handle.className = "handle";
+        box.append(frame, handle);
+        stage.appendChild(box);
+        place(box, w);
       }
     }
 
+    stage.addEventListener("mousedown", (e) => {
+      if (!document.body.classList.contains("edit")) return;
+      const box = e.target.closest(".box");
+      const w = box && widgets.find((item) => item.id === box.dataset.id);
+      if (!w) return;
+      e.preventDefault();
+      drag = {
+        w, box,
+        handle: e.target.classList.contains("handle"),
+        mx: e.clientX, my: e.clientY,
+        x: w.x, y: w.y, width: w.width, height: w.height
+      };
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.mx;
+      const dy = e.clientY - drag.my;
+      if (drag.handle) {
+        drag.w.width = Math.max(80, Math.round(drag.width + dx));
+        drag.w.height = Math.max(60, Math.round(drag.height + dy));
+      } else {
+        drag.w.x = Math.round(drag.x + dx);
+        drag.w.y = Math.round(drag.y + dy);
+      }
+      place(drag.box, drag.w);
+    });
+
+    window.addEventListener("mouseup", () => { drag = null; });
+
+    document.getElementById("lock").addEventListener("click", async () => {
+      await invoke("save_config", { json: JSON.stringify(widgets, null, 2) });
+      await invoke("set_edit_mode", { enabled: false });
+      document.body.classList.remove("edit");
+      await render();
+    });
+
+    // Masuk mode edit lewat tombol Ctrl+E untuk tes
+    window.addEventListener("keydown", async (e) => {
+      if (e.ctrlKey && e.key.toLowerCase() === "e") {
+        const on = !document.body.classList.contains("edit");
+        document.body.classList.toggle("edit", on);
+        await invoke("set_edit_mode", { enabled: on });
+      }
+    });
+    function adjustScale(delta) {
+      if (!drag && !selected) return;
+      const w = selected;
+      if (!w) return;
+      w.scale = Math.min(3, Math.max(0.2, Math.round(((w.scale || 1) + delta) * 100) / 100));
+      const box = stage.querySelector(`.box[data-id="${w.id}"]`);
+      if (box) place(box, w);
+    }
+
+    let selected = null;
+
+    stage.addEventListener("mousedown", (e) => {
+      const box = e.target.closest(".box");
+      selected = box ? widgets.find((item) => item.id === box.dataset.id) : null;
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!document.body.classList.contains("edit")) return;
+      if (e.key === "+" || e.key === "=") adjustScale(0.05);
+      if (e.key === "-") adjustScale(-0.05);
+    });
     render();
   </script>
 </body>
