@@ -92,10 +92,9 @@
     let drag = null;
 
     async function loadConfig() {
-      const res = await fetch("widgets-config.json");
-      return res.json();
+      return JSON.parse(await invoke("load_config"));
     }
-
+    
     function place(box, w) {
       box.style.transform = `translate(${w.x}px, ${w.y}px)`;
       box.style.width = w.width + "px";
