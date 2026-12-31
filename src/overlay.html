@@ -129,6 +129,10 @@
   const stage = document.getElementById("stage");
   const MAX_ACTIVE = 10;
 
+  // Dipasang ke setiap halaman widget agar latar html/body menjadi transparan.
+  // Halaman yang punya container latar sendiri tetap akan terlihat.
+  const TRANSPARENT_CSS = "html, body { background: transparent !important; }";
+
   let widgets = [];
   let editing = false;
   let drag = null;
@@ -156,6 +160,9 @@
     box.dataset.url = w.url;
 
     const wv = document.createElement("webview");
+    wv.addEventListener("dom-ready", () => {
+      wv.insertCSS(TRANSPARENT_CSS);
+    });
     wv.setAttribute("src", w.url);
     wv.setAttribute("allowtransparency", "");
 
