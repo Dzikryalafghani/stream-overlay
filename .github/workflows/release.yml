@@ -71,7 +71,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          VERSION="${TAG#v}"
+          VERSION=$(node -p "require('$GITHUB_WORKSPACE/src-tauri-app/src-tauri/tauri.conf.json').version")
           APPIMAGE="src-tauri-app_${VERSION}_amd64.AppImage"
           tar -czf "src-tauri-app_${VERSION}_linux_x86_64.tar.gz" "$APPIMAGE"
           gh release upload "$TAG" "src-tauri-app_${VERSION}_linux_x86_64.tar.gz" --clobber
