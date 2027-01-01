@@ -8,6 +8,7 @@ Overlay desktop transparan dan click-through untuk streamer di Linux. Widget cha
 
 ## Fitur
 
+- Hotkey `Ctrl+Alt+E` untuk mode atur posisi saat game aktif
 - Overlay transparan, klik tembus ke aplikasi di bawahnya
 - Hingga 10 widget aktif dari satu config
 - Geser dan ubah ukuran widget langsung di layar (mode Atur posisi)

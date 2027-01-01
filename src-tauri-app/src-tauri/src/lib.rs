@@ -7,6 +7,7 @@ use tauri::{
     tray::TrayIconBuilder,
     AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder,
 };
+use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 static EDIT_MODE: AtomicBool = AtomicBool::new(false);
 
@@ -25,6 +26,11 @@ fn apply_edit_mode(app: &AppHandle, on: bool) -> Result<(), String> {
         .ok_or("jendela overlay tidak ditemukan")?;
     main.set_ignore_cursor_events(!on).map_err(|e| e.to_string())?;
     app.emit("edit-mode", on).map_err(|e| e.to_string())
+}
+
+fn toggle_edit_mode(app: &AppHandle) {
+    let on = !EDIT_MODE.load(Ordering::SeqCst);
+    let _ = apply_edit_mode(app, on);
 }
 
 fn open_settings(app: &AppHandle) {
@@ -77,9 +83,21 @@ fn open_url(url: String) -> Result<(), String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _shortcut, event| {
+                    if event.state() == ShortcutState::Pressed {
+                        toggle_edit_mode(app);
+                    }
+                })
+                .build(),
+        )
         .setup(|app| {
             let main = app.get_webview_window("main").unwrap();
             main.set_ignore_cursor_events(true)?;
+
+            let shortcut = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyE);
+            app.global_shortcut().register(shortcut)?;
 
             let toggle = MenuItem::with_id(app, "toggle", "Atur posisi", true, None::<&str>)?;
             let settings = MenuItem::with_id(app, "settings", "Pengaturan", true, None::<&str>)?;
@@ -91,10 +109,7 @@ pub fn run() {
                 .menu(&menu)
                 .tooltip("Stream Overlay")
                 .on_menu_event(|app, event| match event.id.as_ref() {
-                    "toggle" => {
-                        let on = !EDIT_MODE.load(Ordering::SeqCst);
-                        let _ = apply_edit_mode(app, on);
-                    }
+                    "toggle" => toggle_edit_mode(app),
                     "settings" => open_settings(app),
                     "quit" => app.exit(0),
                     _ => {}

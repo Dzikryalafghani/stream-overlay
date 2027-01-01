@@ -1,6 +1,6 @@
 {
   "name": "stream-overlay",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Lightweight transparent, click-through desktop overlay for live streamers on Linux Wayland/X11.",
   "scripts": {},
   "build": {

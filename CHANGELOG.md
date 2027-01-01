@@ -1,0 +1,22 @@
+# Changelog
+
+## [1.2.0] - 2027-01-01
+
+### Ditambahkan
+- Hotkey global `Ctrl+Alt+E` untuk membuka dan mengunci mode atur posisi saat game aktif.
+- Dashboard terpisah dari tray: Beranda, Widget, Pengaturan, Tutorial, dan Tentang.
+- Skala isi widget per widget (`+` dan `-` di mode atur posisi).
+- Config disimpan di `~/.config/stream-overlay-tauri/widgets-config.json`.
+
+### Berubah
+- Dipindah dari Electron ke Tauri (WebKitGTK dan Rust). Paket `.deb` sekitar 2.6 MiB.
+- Tutorial dan halaman beranda dirapikan dengan bento grid dan kartu bertumpuk.
+
+### Diperbaiki
+- Kartu widget baru tidak muncul di dashboard setelah klik Tambah.
+- Bar dan garis atur posisi tidak muncul saat mode edit aktif.
+- Dropdown bahasa tidak terlihat di WebKit.
+
+## [1.0.0] - 2026-12-29
+
+- Rilis pertama berbasis Electron. Kodenya ada di branch `archive/electron`.
