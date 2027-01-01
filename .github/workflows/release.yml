@@ -17,7 +17,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [ubuntu-22.04, windows-latest, macos-latest]
+        include:
+          - platform: ubuntu-22.04
+            args: ""
+          - platform: windows-latest
+            args: ""
+          - platform: macos-latest
+            args: "--target aarch64-apple-darwin"
+          - platform: macos-13
+            args: "--target x86_64-apple-darwin"
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
@@ -54,3 +62,16 @@ jobs:
           releaseBody: Lihat CHANGELOG.md untuk daftar perubahan.
           releaseDraft: false
           prerelease: false
+          args: ${{ matrix.args }}
+
+      - name: Buat tar.gz Linux
+        if: startsWith(matrix.platform, 'ubuntu')
+        working-directory: src-tauri-app/src-tauri/target/release/bundle/appimage
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          APPIMAGE="src-tauri-app_${VERSION}_amd64.AppImage"
+          tar -czf "src-tauri-app_${VERSION}_linux_x86_64.tar.gz" "$APPIMAGE"
+          gh release upload "$TAG" "src-tauri-app_${VERSION}_linux_x86_64.tar.gz" --clobber
