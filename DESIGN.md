@@ -61,6 +61,9 @@ Minimalis, netral, dan tenang. Tampilannya seperti alat kerja, bukan landing pag
 - Aksen lavender redup hanya untuk indikator kecil: status aktif dan ikon menu yang sedang dipilih.
 - Merah lembut hanya untuk aksi hapus dan status penuh (10 widget aktif).
 - Tidak ada gradasi, glow, blob warna, atau bayangan neon.
+- Latar beranda memakai jaringan titik dan garis (canvas) berwarna aksen, dengan intensitas rendah.
+- Satu efek highlight (Rough Notation) boleh dipakai untuk satu kata penting di judul.
+- Tidak ada glow neon, gradasi warna, atau efek kilau di elemen lain.
 
 ## Tipografi
 
@@ -101,3 +104,6 @@ Minimalis, netral, dan tenang. Tampilannya seperti alat kerja, bukan landing pag
 - Kaca tebal di setiap kartu. Blur hanya untuk panel besar.
 - Ikon emoji atau ikon berwarna penuh.
 - Animasi yang tidak punya fungsi.
+- Latar beranda memakai jaringan titik dan garis (canvas) berwarna aksen, dengan intensitas rendah.
+- Satu efek highlight (Rough Notation) boleh dipakai untuk satu kata penting di judul.
+- Tidak ada glow neon, gradasi warna, atau efek kilau di elemen lain.
