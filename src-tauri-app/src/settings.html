@@ -80,6 +80,20 @@ label.f{display:flex;flex-direction:column;gap:6px;font:10px "JetBrains Mono",mo
 kbd{font:12px "JetBrains Mono",monospace;color:var(--fg);border:1px solid var(--line2);border-radius:5px;padding:0 5px}
 .toast{position:fixed;top:20px;left:50%;transform:translate(-50%,-6px);opacity:0;pointer-events:none;background:var(--fg);color:#0a0a0c;padding:7px 14px;border-radius:999px;font:600 12px Inter,sans-serif;transition:opacity .15s,transform .15s;z-index:9}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+select, select option {
+  color-scheme: dark;
+}
+select {
+  background: #0a0a0c;
+  color: #ededf0;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font: 13px Inter, sans-serif;
+}
+input[type=number]::-webkit-inner-spin-button {
+  opacity: .4;
+}
 </style>
 </head>
 <body>

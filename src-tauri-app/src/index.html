@@ -190,8 +190,23 @@
       if (e.key === "+" || e.key === "=") adjustScale(0.05);
       if (e.key === "-") adjustScale(-0.05);
     });
+    function debugBanner(text) {
+      let el = document.getElementById("dbg");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "dbg";
+        el.style.cssText = "position:fixed;top:50px;left:10px;background:#fff;color:#000;padding:8px 12px;z-index:99;font:12px monospace;pointer-events:none;white-space:pre";
+        document.body.appendChild(el);
+      }
+      el.textContent = text;
+    }
+    window.onerror = (m, s, l) => debugBanner("ERROR: " + m + " (baris " + l + ")");
+    window.addEventListener("unhandledrejection", (e) => debugBanner("ERROR: " + e.reason));
     render();
     window.__TAURI__.event.listen("config-updated", () => render());
+    window.__TAURI__.event.listen("edit-mode", (e) => {
+      document.body.classList.toggle("edit", e.payload);
+    });
   </script>
 </body>
 </html>
