@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1] - 2027-01-02
+
+### Diperbaiki
+- Mode atur posisi sekarang aktif saat dibuka dari dashboard atau hotkey, termasuk bar dan garis putus-putus.
+- Izin event Tauri ditambahkan, dan alert tidak hilang saat config disimpan.
+- Nama file rilis sekarang `stream-overlay`, bukan `src-tauri-app`.
+- README diperbarui untuk versi Tauri dengan daftar unduhan per platform.
+
 ## [1.2.0] - 2027-01-01
 
 ### Ditambahkan
