@@ -6,3 +6,6 @@ config.json
 
 src-tauri-app/node_modules/
 src-tauri-app/src-tauri/target/
+
+# Local Netlify folder
+.netlify
