@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stream Overlay</title>
+  <meta name="description" content="Overlay desktop transparan dan click-through untuk streamer. Widget chat, follow, dan donasi tampil di atas game.">
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a href="#" class="brand"><img src="logo.svg" alt="" width="22" height="22"> Stream Overlay</a>
+    <nav>
+      <a href="#fitur">Fitur</a>
+      <a href="#unduh">Unduh</a>
+      <a href="#dukung">Dukung</a>
+      <a href="https://github.com/Dzikryalafghani/stream-overlay">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">v1.3.1</p>
+      <h1>Overlay <span class="hl">stream</span> yang tidak menghalangi game</h1>
+      <p class="lede">Widget chat, follow, dan donasi tampil di atas game. Klik tetap tembus ke aplikasi di bawahnya.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/Dzikryalafghani/stream-overlay/releases/latest">Unduh</a>
+        <a class="btn ghost" href="https://github.com/Dzikryalafghani/stream-overlay">Lihat di GitHub</a>
+      </div>
+    </section>
+
+    <section class="preview">
+      <img src="beranda.png" alt="Beranda dashboard">
+      <img src="widget.png" alt="Daftar widget">
+    </section>
+
+    <section id="fitur">
+      <h2>Fitur</h2>
+      <div class="grid">
+        <div class="card"><h3>Klik tembus</h3><p>Widget tampil di atas game tanpa menghalangi klik.</p></div>
+        <div class="card"><h3>Atur posisi</h3><p>Geser dan ubah ukuran langsung di layar, atau tekan Ctrl+Alt+E.</p></div>
+        <div class="card"><h3>Skala per widget</h3><p>Perkecil atau perbesar isi widget tanpa mengubah kotaknya.</p></div>
+        <div class="card"><h3>Hingga 10 widget</h3><p>Satu config untuk semua widget aktif.</p></div>
+        <div class="card"><h3>Ringan</h3><p>Dibangun dengan Tauri, bukan Electron.</p></div>
+        <div class="card"><h3>Dua bahasa</h3><p>Bahasa Indonesia dan English.</p></div>
+      </div>
+    </section>
+
+    <section id="cara">
+      <h2>Cara pakai</h2>
+      <ol class="steps">
+        <li>Buka <b>Pengaturan</b> dari tray, lalu pilih <b>Widget</b>.</li>
+        <li>Klik <b>Tambah</b>, isi URL widget, nyalakan <b>Aktif</b>, lalu <b>Simpan</b>.</li>
+        <li>Tekan <b>Ctrl+Alt+E</b> untuk geser widget di layar.</li>
+        <li>Klik <b>Simpan dan kunci</b>. Overlay kembali tembus klik.</li>
+      </ol>
+    </section>
+
+    <section id="unduh">
+      <h2>Unduh</h2>
+      <table>
+        <thead><tr><th>Platform</th><th>File</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Linux</td><td>.AppImage, .deb, .rpm, .tar.gz</td><td class="ok">Diuji di X11</td></tr>
+          <tr><td>Windows</td><td>.exe, .msi</td><td class="beta">Beta</td></tr>
+          <tr><td>macOS (Apple Silicon)</td><td>.dmg</td><td class="beta">Beta</td></tr>
+          <tr><td>macOS Intel</td><td>belum tersedia</td><td>-</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Windows dan macOS belum diuji di perangkat sebenarnya. Transparansi dan hotkey bisa berbeda.</p>
+      <a class="btn" href="https://github.com/Dzikryalafghani/stream-overlay/releases/latest">Ke halaman rilis</a>
+    </section>
+
+    <section id="dukung">
+      <h2>Dukung proyek ini</h2>
+      <p>Stream Overlay gratis dan open source. Kalau bermanfaat:</p>
+      <div class="cta">
+        <a class="btn" href="https://tipzy.id/dzikrycodes">Donasi</a>
+        <a class="btn ghost" href="https://discord.gg/YPHjmF7uYH">Discord</a>
+        <a class="btn ghost" href="https://github.com/Dzikryalafghani/stream-overlay">GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>MIT License · <a href="https://github.com/Dzikryalafghani/stream-overlay">github.com/Dzikryalafghani/stream-overlay</a></p>
+  </footer>
+</body>
+</html>

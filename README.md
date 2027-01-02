@@ -12,6 +12,8 @@ Overlay desktop transparan dan click-through untuk streamer. Widget chat, notifi
 ![macOS](https://img.shields.io/badge/macOS-beta-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
+Website: [stream-overlay-official.netlify.app](https://stream-overlay-official.netlify.app)
+
 ## Fitur
 
 - Hotkey `Ctrl+Alt+E` untuk mode atur posisi saat game aktif
