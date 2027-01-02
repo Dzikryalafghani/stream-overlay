@@ -97,7 +97,9 @@ pub fn run() {
             main.set_ignore_cursor_events(true)?;
 
             let shortcut = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyE);
-            app.global_shortcut().register(shortcut)?;
+            if let Err(e) = app.global_shortcut().register(shortcut) {
+                eprintln!("hotkey Ctrl+Alt+E tidak bisa didaftarkan: {e}");
+            }
 
             let toggle = MenuItem::with_id(app, "toggle", "Atur posisi", true, None::<&str>)?;
             let settings = MenuItem::with_id(app, "settings", "Pengaturan", true, None::<&str>)?;
