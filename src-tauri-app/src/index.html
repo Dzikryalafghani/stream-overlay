@@ -63,10 +63,9 @@
       background: rgba(10, 10, 12, 0.92);
       color: #ededf0;
       font: 13px Inter, system-ui, sans-serif;
-      pointer-events: auto;
       z-index: 10;
     }
-    body.edit #bar { display: flex; }
+    body.edit #bar { display: flex; pointer-events: auto; }
     #bar button {
       background: #ededf0;
       color: #0a0a0c;
@@ -79,6 +78,7 @@
   </style>
 </head>
 <body>
+
   <div id="bar">
     <span>Mode atur posisi: geser atau ubah ukuran widget</span>
     <button id="lock">Simpan dan kunci</button>
@@ -87,39 +87,68 @@
 
   <script>
     const { invoke } = window.__TAURI__.core;
+    const { listen } = window.__TAURI__.event;
+
     const stage = document.getElementById("stage");
+    const boxes = new Map();
     let widgets = [];
     let drag = null;
+    let selected = null;
 
-    async function loadConfig() {
-      return JSON.parse(await invoke("load_config"));
+    function setEdit(on) {
+      document.body.classList.toggle("edit", on);
     }
-    
+
     function place(box, w) {
+      const sc = w.scale || 1;
+      const frame = box.querySelector("iframe");
       box.style.transform = `translate(${w.x}px, ${w.y}px)`;
       box.style.width = w.width + "px";
       box.style.height = w.height + "px";
-      const sc = w.scale || 1;
-      box.querySelector("iframe").style.transform = `scale(${sc})`;
-      box.querySelector("iframe").style.transformOrigin = "0 0";
-      box.querySelector("iframe").style.width = (w.width / sc) + "px";
-      box.querySelector("iframe").style.height = (w.height / sc) + "px";
+      frame.style.transform = `scale(${sc})`;
+      frame.style.transformOrigin = "0 0";
+      frame.style.width = (w.width / sc) + "px";
+      frame.style.height = (w.height / sc) + "px";
     }
 
-    async function render() {
-      stage.replaceChildren();
-      widgets = await loadConfig();
-      for (const w of widgets.filter((w) => w.enabled && w.url)) {
-        const box = document.createElement("div");
-        box.className = "box";
-        box.dataset.id = w.id;
-        const frame = document.createElement("iframe");
-        frame.title = w.name;
-        frame.src = w.url;
-        const handle = document.createElement("div");
-        handle.className = "handle";
-        box.append(frame, handle);
-        stage.appendChild(box);
+    function createBox(w) {
+      const box = document.createElement("div");
+      box.className = "box";
+      box.dataset.id = w.id;
+      box.dataset.url = w.url;
+      const frame = document.createElement("iframe");
+      frame.title = w.name;
+      frame.src = w.url;
+      const handle = document.createElement("div");
+      handle.className = "handle";
+      box.append(frame, handle);
+      return box;
+    }
+
+    // Sinkronisasi bertahap: widget yang sudah ada tidak di-reload,
+    // jadi alert yang sedang tampil tidak hilang.
+    async function sync() {
+      widgets = JSON.parse(await invoke("load_config"));
+      const active = widgets.filter((w) => w.enabled && w.url);
+      const ids = new Set(active.map((w) => w.id));
+
+      for (const [id, box] of boxes) {
+        if (!ids.has(id)) {
+          box.remove();
+          boxes.delete(id);
+        }
+      }
+
+      for (const w of active) {
+        let box = boxes.get(w.id);
+        if (!box) {
+          box = createBox(w);
+          boxes.set(w.id, box);
+          stage.appendChild(box);
+        } else if (box.dataset.url !== w.url) {
+          box.dataset.url = w.url;
+          box.querySelector("iframe").src = w.url;
+        }
         place(box, w);
       }
     }
@@ -130,6 +159,7 @@
       const w = box && widgets.find((item) => item.id === box.dataset.id);
       if (!w) return;
       e.preventDefault();
+      selected = w;
       drag = {
         w, box,
         handle: e.target.classList.contains("handle"),
@@ -154,59 +184,33 @@
 
     window.addEventListener("mouseup", () => { drag = null; });
 
-    document.getElementById("lock").addEventListener("click", async () => {
-      await invoke("save_config", { json: JSON.stringify(widgets, null, 2) });
-      await invoke("set_edit_mode", { enabled: false });
-      document.body.classList.remove("edit");
-      await render();
-    });
-
-    // Masuk mode edit lewat tombol Ctrl+E untuk tes
-    window.addEventListener("keydown", async (e) => {
-      if (e.ctrlKey && e.key.toLowerCase() === "e") {
-        const on = !document.body.classList.contains("edit");
-        document.body.classList.toggle("edit", on);
-        await invoke("set_edit_mode", { enabled: on });
-      }
-    });
-    function adjustScale(delta) {
-      if (!drag && !selected) return;
-      const w = selected;
-      if (!w) return;
-      w.scale = Math.min(3, Math.max(0.2, Math.round(((w.scale || 1) + delta) * 100) / 100));
-      const box = stage.querySelector(`.box[data-id="${w.id}"]`);
-      if (box) place(box, w);
-    }
-
-    let selected = null;
-
-    stage.addEventListener("mousedown", (e) => {
-      const box = e.target.closest(".box");
-      selected = box ? widgets.find((item) => item.id === box.dataset.id) : null;
-    });
-
     window.addEventListener("keydown", (e) => {
-      if (!document.body.classList.contains("edit")) return;
+      if (!document.body.classList.contains("edit") || !selected) return;
       if (e.key === "+" || e.key === "=") adjustScale(0.05);
       if (e.key === "-") adjustScale(-0.05);
     });
-    function debugBanner(text) {
-      let el = document.getElementById("dbg");
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "dbg";
-        el.style.cssText = "position:fixed;top:50px;left:10px;background:#fff;color:#000;padding:8px 12px;z-index:99;font:12px monospace;pointer-events:none;white-space:pre";
-        document.body.appendChild(el);
-      }
-      el.textContent = text;
+
+    function adjustScale(delta) {
+      const w = selected;
+      w.scale = Math.min(3, Math.max(0.2, Math.round(((w.scale || 1) + delta) * 100) / 100));
+      const box = boxes.get(w.id);
+      if (box) place(box, w);
     }
-    window.onerror = (m, s, l) => debugBanner("ERROR: " + m + " (baris " + l + ")");
-    window.addEventListener("unhandledrejection", (e) => debugBanner("ERROR: " + e.reason));
-    render();
-    window.__TAURI__.event.listen("config-updated", () => render());
-    window.__TAURI__.event.listen("edit-mode", (e) => {
-      document.body.classList.toggle("edit", e.payload);
+
+    document.getElementById("lock").addEventListener("click", async () => {
+      await invoke("save_config", { json: JSON.stringify(widgets, null, 2) });
+      await invoke("set_edit_mode", { enabled: false });
+      setEdit(false);
     });
+
+    listen("edit-mode", (e) => {
+      setEdit(e.payload);
+      document.title = "edit:" + e.payload;
+    });
+    listen("config-updated", () => { if (!drag) sync(); });
+    setTimeout(() => { document.title = "ready"; }, 500);
+    setEdit(false);
+    sync();
   </script>
 </body>
 </html>

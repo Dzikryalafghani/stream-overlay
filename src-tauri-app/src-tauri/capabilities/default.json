@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "Izin untuk jendela overlay dan pengaturan",
   "windows": ["main", "settings"],
-  "permissions": ["core:default", "opener:default"]
+  "permissions": ["core:default", "core:event:default", "opener:default"]
 }
