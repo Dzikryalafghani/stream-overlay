@@ -32,12 +32,6 @@ Overlay desktop transparan dan click-through untuk streamer. Widget chat, notifi
   <img src="docs/screenshots/widget.png" width="48%" alt="Daftar widget">
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/overlay.png" width="70%" alt="Overlay di atas game">
-</p>
-
-> Screenshot `overlay.png` dan `atur-posisi.png` perlu diambil dari versi 1.3.0 (lihat `docs/screenshots/`).
-
 ## Unduh
 
 Ambil file dari [halaman rilis terbaru](https://github.com/Dzikryalafghani/stream-overlay/releases/latest).
@@ -146,7 +140,11 @@ stream-overlay/
 |---|---|---|
 | Widget dan posisi | `widgets-config.json` (lihat lokasi di atas) | Dikelola dari dashboard dan mode atur posisi |
 | Default widget baru, bahasa, animasi | localStorage dashboard | Disimpan per perangkat |
-| Link donasi, Discord, GitHub | `LINKS` di `src-tauri-app/src/settings.html` | Ganti dengan link milikmu |
+| Link donasi | `LINKS.donate` di `src-tauri-app/src/settings.html` | Saat ini `tipzy.id/dzikrycodes` |
+| Link Discord | `LINKS.discord` di `src-tauri-app/src/settings.html` | Saat ini `discord.gg/YPHjmF7uYH` |
+| Link GitHub | `LINKS.github` di `src-tauri-app/src/settings.html` | Saat ini repo ini |
+
+Kalau memakai fork, ganti ketiga link itu ke milikmu sebelum build, karena link tersebut tampil di dashboard.
 
 ## Pengembangan
 
@@ -155,6 +153,14 @@ Tampilan dashboard ada di `src-tauri-app/src/settings.html`, dengan warna di `:r
 Folder `src/` di-embed ke binary saat build, jadi perubahan di sana perlu build ulang, kecuali memakai `tauri dev`.
 
 Rilis dibuat otomatis lewat GitHub Actions saat tag `v*` didorong. Versi Electron sebelumnya ada di branch `archive/electron`.
+
+## Dukung proyek ini
+
+Stream Overlay gratis dan open source. Kalau bermanfaat:
+
+- Donasi: [tipzy.id/dzikrycodes](https://tipzy.id/dzikrycodes)
+- Discord: [discord.gg/YPHjmF7uYH](https://discord.gg/YPHjmF7uYH)
+- Beri bintang di [GitHub](https://github.com/Dzikryalafghani/stream-overlay)
 
 ## Kontribusi
 
