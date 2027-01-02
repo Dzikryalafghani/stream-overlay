@@ -457,7 +457,7 @@
       btn_donate: "Donasi", btn_discord: "Discord", btn_github: "GitHub",
       page_widget: "Widget", counter: "{n} / {max} aktif", btn_add: "Tambah", btn_layout: "Atur posisi", btn_save: "Simpan",
       empty: "Belum ada widget. Klik Tambah untuk membuat.", ph_name: "Nama widget", widget_new: "Widget baru", del: "Hapus",
-      max_msg: "Maksimal {max} widget aktif", saved: "Tersimpan", save_fail: "Gagal menyimpan",
+      max_msg: "Maksimal {max} widget aktif", saved: "Tersimpan", save_fail: "Gagal menyimpan", empty_url: "Isi URL dulu sebelum mengaktifkan widget.",
       layout_on: "Mode atur posisi aktif", pref_saved: "Pengaturan disimpan", pref_reset: "Pengaturan dikembalikan",
       page_settings: "Pengaturan", set_lang: "Bahasa", set_lang_d: "Bahasa antarmuka aplikasi ini.",
       set_motion: "Kurangi animasi", set_motion_d: "Matikan animasi latar dan transisi.",
@@ -490,7 +490,7 @@
       btn_donate: "Donate", btn_discord: "Discord", btn_github: "GitHub",
       page_widget: "Widgets", counter: "{n} / {max} active", btn_add: "Add", btn_layout: "Layout", btn_save: "Save",
       empty: "No widgets yet. Click Add to create one.", ph_name: "Widget name", widget_new: "New widget", del: "Delete",
-      max_msg: "Maximum {max} active widgets", saved: "Saved", save_fail: "Save failed",
+      max_msg: "Maximum {max} active widgets", saved: "Saved", save_fail: "Save failed", empty_url: "Enter a URL before enabling the widget.",
       layout_on: "Layout mode on", pref_saved: "Settings saved", pref_reset: "Settings reset",
       page_settings: "Settings", set_lang: "Language", set_lang_d: "Interface language for this app.",
       set_motion: "Reduce motion", set_motion_d: "Turn off background animation and transitions.",
@@ -584,6 +584,11 @@
     chk.type = "checkbox";
     chk.checked = !!w.enabled;
     chk.addEventListener("change", () => {
+      if (chk.checked && !w.url) {
+        chk.checked = false;
+        showToast(t("empty_url"));
+        return;
+      }
       if (chk.checked && activeCount() >= MAX) {
         chk.checked = false;
         showToast(t("max_msg", { max: MAX }));
@@ -625,6 +630,12 @@
     });
     foot.append(del);
 
+    const warn = document.createElement("p");
+    warn.className = "note";
+    warn.style.color = "var(--danger)";
+    warn.textContent = t("empty_url");
+    warn.hidden = !!w.url;
+    body.append(warn);
     card.append(head, body, foot);
     return card;
   }
