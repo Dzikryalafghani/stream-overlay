@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.1] - 2027-01-02
+
+### Diperbaiki
+- App tidak crash lagi saat hotkey `Ctrl+Alt+E` sudah dipakai aplikasi lain. Pesan peringatan muncul di terminal, dan tombol Atur posisi di tray tetap berfungsi.
+
+
 ## [1.3.0] - 2027-01-02
 
 ### Ditambahkan
