@@ -24,8 +24,6 @@ jobs:
             args: ""
           - platform: macos-latest
             args: "--target aarch64-apple-darwin"
-          - platform: macos-13
-            args: "--target x86_64-apple-darwin"
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v7
@@ -71,7 +69,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          VERSION=$(node -p "require('$GITHUB_WORKSPACE/src-tauri-app/src-tauri/tauri.conf.json').version")
-          APPIMAGE="src-tauri-app_${VERSION}_amd64.AppImage"
-          tar -czf "src-tauri-app_${VERSION}_linux_x86_64.tar.gz" "$APPIMAGE"
-          gh release upload "$TAG" "src-tauri-app_${VERSION}_linux_x86_64.tar.gz" --clobber
+          VERSION="${TAG#v}"
+          APPIMAGE=$(ls stream-overlay_*.AppImage | head -n 1)
+          tar -czf "stream-overlay_${VERSION}_linux_x86_64.tar.gz" "$APPIMAGE"
+          gh release upload "$TAG" "stream-overlay_${VERSION}_linux_x86_64.tar.gz" --clobber
