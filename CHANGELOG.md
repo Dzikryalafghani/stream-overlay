@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.0] - 2027-01-02
+
+### Ditambahkan
+- Widget aktif tanpa URL ditolak, dengan peringatan di kartunya.
+
+### Berubah
+- README menjelaskan paket GStreamer untuk alert bersuara di Linux.
+
+
 ## [1.2.1] - 2027-01-02
 
 ### Diperbaiki
