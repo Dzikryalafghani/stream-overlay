@@ -140,11 +140,6 @@ stream-overlay/
 |---|---|---|
 | Widget dan posisi | `widgets-config.json` (lihat lokasi di atas) | Dikelola dari dashboard dan mode atur posisi |
 | Default widget baru, bahasa, animasi | localStorage dashboard | Disimpan per perangkat |
-| Link donasi | `LINKS.donate` di `src-tauri-app/src/settings.html` | Saat ini `tipzy.id/dzikrycodes` |
-| Link Discord | `LINKS.discord` di `src-tauri-app/src/settings.html` | Saat ini `discord.gg/YPHjmF7uYH` |
-| Link GitHub | `LINKS.github` di `src-tauri-app/src/settings.html` | Saat ini repo ini |
-
-Kalau memakai fork, ganti ketiga link itu ke milikmu sebelum build, karena link tersebut tampil di dashboard.
 
 ## Pengembangan
 
